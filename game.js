@@ -275,7 +275,7 @@
         loseLife("COLISÃO");
       }
     }
-    state.entities = state.entities.filter(e => e.alive || screenY(e.worldY) < H + 80);
+    state.entities = state.entities.filter(e => e.alive && screenY(e.worldY) > -90 && screenY(e.worldY) < H + 90);
   }
 
   function updateParticles(dt) {
