@@ -155,12 +155,12 @@
   }
 
   function spawnAhead() {
-    const limit = state.scroll + H + 120;
+    const limit = state.scroll + H + 30;
     while (state.nextSpawn < limit) {
       const y = state.nextSpawn;
       const river = riverAt(y);
       const roll = Math.random();
-      let type = roll < 0.28 ? "frog" : "bag";
+      let type = roll < 0.45 ? "frog" : "bag";
       const margin = type === "frog" ? 28 : 38;
       const x = rand(river.left + margin, river.right - margin);
       state.entities.push({ type, x, worldY: y, alive: true, phase: rand(0, Math.PI * 2), hp: 1 });
@@ -405,8 +405,8 @@
       if (img.complete && img.naturalWidth) {
         ctx.drawImage(img, -25, -27 + wobble, 50, 54);
       } else {
-        ctx.fillStyle = "#17251f";
-        ctx.beginPath(); ctx.ellipse(0, 0, 20, 24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e8d9ad"; ctx.strokeStyle = "#263b32"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0,-25); ctx.lineTo(19,-10); ctx.lineTo(17,16); ctx.lineTo(0,25); ctx.lineTo(-17,16); ctx.lineTo(-19,-10); ctx.closePath(); ctx.fill(); ctx.stroke();
       }
     } else if (e.type === "frog") {
       if (frogImage.complete && frogImage.naturalWidth) ctx.drawImage(frogImage, -19, -22, 38, 44);
@@ -518,7 +518,7 @@
   fireTouch.addEventListener("pointerdown", e => { e.preventDefault(); setKey("Space", true); });
   ["pointerup", "pointercancel", "pointerleave"].forEach(ev => fireTouch.addEventListener(ev, e => { e.preventDefault(); setKey("Space", false); }));
 
-  // Arrastar o dedo/cursor no campo também desloca o avião, útil em telas sensíveis ao toque.
+  // Arrastar o dedo/cursor no campo também desloca o peixe, útil em telas sensíveis ao toque.
   let dragging = false;
   canvas.addEventListener("pointerdown", e => {
     if (e.pointerType === "touch" && state.mode === "playing") {
