@@ -18,7 +18,7 @@
   const fishImage = new Image();
   fishImage.src = "assets/peixe.webp?v=3";
   const frogImage = new Image();
-  frogImage.src = "assets/sapo.webp?v=3";
+  frogImage.src = "assets/sapo.webp?v=4";
   frogImage.onload = () => console.info("PACURURU: sapo carregado", frogImage.naturalWidth, frogImage.naturalHeight);
   frogImage.onerror = () => console.error("PACURURU: falha ao carregar assets/sapo.webp");
 
@@ -31,7 +31,7 @@
     frogs: 0,
     lives: 3,
     speed: 190,
-    nextSpawn: 520,
+    nextSpawn: 300,
     spawnIndex: 0,
     entities: [],
     bullets: [],
@@ -105,7 +105,7 @@
     state.frogs = 0;
     state.lives = 3;
     state.speed = 190;
-    state.nextSpawn = 520;
+    state.nextSpawn = 300;
     state.spawnIndex = 0;
     state.entities = [];
     state.bullets = [];
@@ -167,12 +167,12 @@
       const y = state.nextSpawn;
       const river = riverAt(y);
       // Alternância determinística: o jogador sempre encontra sapos e sacolas.
-      let type = state.spawnIndex % 2 === 0 ? "frog" : "bag";
+      let type = state.spawnIndex % 3 === 0 ? "frog" : "bag";
       state.spawnIndex += 1;
       const margin = type === "frog" ? 28 : 38;
       const x = rand(river.left + margin, river.right - margin);
       state.entities.push({ type, x, worldY: y, alive: true, phase: rand(0, Math.PI * 2), hp: 1 });
-      state.nextSpawn += rand(260, 340);
+      state.nextSpawn += rand(220, 290);
     }
   }
 
@@ -395,8 +395,17 @@
         ctx.beginPath(); ctx.moveTo(0,-25); ctx.lineTo(19,-10); ctx.lineTo(17,16); ctx.lineTo(0,25); ctx.lineTo(-17,16); ctx.lineTo(-19,-10); ctx.closePath(); ctx.fill(); ctx.stroke();
       }
     } else if (e.type === "frog") {
-      if (frogImage.complete && frogImage.naturalWidth) ctx.drawImage(frogImage, -19, -22, 38, 44);
-      else { ctx.fillStyle = "#a8d36b"; ctx.beginPath(); ctx.ellipse(0, 0, 15, 17, 0, 0, Math.PI * 2); ctx.fill(); }
+      if (frogImage.complete && frogImage.naturalWidth) {
+        ctx.drawImage(frogImage, -30, -34, 60, 68);
+      } else {
+        // Sapo provisório bem legível enquanto o arquivo ilustrado carrega.
+        ctx.fillStyle = "#a8d36b"; ctx.strokeStyle = "#244b35"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(0, 5, 23, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-14, -12, 8, 0, Math.PI * 2); ctx.arc(14, -12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#172b20"; ctx.beginPath(); ctx.arc(-14, -12, 3, 0, Math.PI * 2); ctx.arc(14, -12, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#244b35"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-15, 17); ctx.lineTo(-25, 26); ctx.moveTo(15, 17); ctx.lineTo(25, 26); ctx.stroke();
+      }
     }
     ctx.restore();
   }
