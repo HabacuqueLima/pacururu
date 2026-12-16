@@ -14,7 +14,7 @@
   const startButton = document.getElementById("startButton");
   const pauseChip = document.getElementById("pauseChip");
   const soundToggle = document.getElementById("soundToggle");
-  const bagImages = ["IMG_9798.webp", "IMG_9799.webp", "IMG_9800.webp"].map(src => { const img = new Image(); img.src = "assets/" + src; return img; });
+  const bagImages = ["IMG_9798.webp"].map(src => { const img = new Image(); img.src = "assets/" + src; img.onerror = () => console.error("PACURURU: não foi possível carregar", img.src); return img; });
   const fishImage = new Image();
   fishImage.src = "assets/peixe.webp";
   const frogImage = new Image();
