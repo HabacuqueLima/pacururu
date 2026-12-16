@@ -14,6 +14,7 @@
   const startButton = document.getElementById("startButton");
   const pauseChip = document.getElementById("pauseChip");
   const soundToggle = document.getElementById("soundToggle");
+  const bagImages = ["IMG_9798.webp", "IMG_9799.webp", "IMG_9800.webp"].map(src => { const img = new Image(); img.src = "assets/" + src; return img; });
 
   const keys = Object.create(null);
   const state = {
@@ -124,7 +125,7 @@
       eyebrow.textContent = "ARCADE DE RIO • MISSÃO 001";
       title.textContent = "PACURURU";
       subtitle.textContent = "Siga o curso. Não perca o rio de vista.";
-      copy.textContent = "Desvie das margens, enfrente os inimigos e encontre combustível pelo caminho.";
+      copy.textContent = "Desvie das margens, destrua as sacolas de lixo e encontre combustível pelo caminho.";
       startButton.innerHTML = 'INICIAR VOO <span>▶</span>';
     }
   }
@@ -155,8 +156,8 @@
       const y = state.nextSpawn;
       const river = riverAt(y);
       const roll = Math.random();
-      let type = roll < 0.16 ? "fuel" : roll < 0.56 ? "boat" : "heli";
-      const margin = type === "fuel" ? 28 : 32;
+      let type = roll < 0.16 ? "fuel" : "bag";
+      const margin = type === "fuel" ? 28 : 38;
       const x = rand(river.left + margin, river.right - margin);
       state.entities.push({ type, x, worldY: y, alive: true, phase: rand(0, Math.PI * 2), hp: 1 });
       state.nextSpawn += rand(310, 470);
@@ -394,20 +395,18 @@
   }
 
   function drawEnemy(e, y) {
-    ctx.save(); ctx.translate(e.x, y);
-    if (e.type === "boat") {
-      ctx.fillStyle = "#a34f3d"; ctx.strokeStyle = "#3a3029"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(-22, -12); ctx.lineTo(18, -12); ctx.lineTo(25, 5); ctx.lineTo(10, 18); ctx.lineTo(-15, 15); ctx.lineTo(-25, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#e4c89a"; ctx.fillRect(-9, -8, 18, 12);
-      ctx.fillStyle = "#453e32"; ctx.fillRect(-3, -18, 6, 10);
-    } else if (e.type === "heli") {
-      const wobble = Math.sin(state.scroll * .02 + e.phase) * 2;
-      ctx.fillStyle = "#d6ad6a"; ctx.strokeStyle = "#3b4335"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(0, 0, 15, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#52736b"; ctx.beginPath(); ctx.ellipse(0, -5, 8, 11, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#e5d2a7"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(-28, -wobble); ctx.lineTo(28, wobble); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, 17); ctx.lineTo(0, 27); ctx.lineTo(19, 27); ctx.stroke();
+    ctx.save();
+    ctx.translate(e.x, y);
+    if (e.type === "bag") {
+      const index = Math.abs(Math.floor(e.phase * 10)) % bagImages.length;
+      const img = bagImages[index];
+      const wobble = Math.sin(state.scroll * .018 + e.phase) * 2;
+      if (img.complete && img.naturalWidth) {
+        ctx.drawImage(img, -25, -27 + wobble, 50, 54);
+      } else {
+        ctx.fillStyle = "#17251f";
+        ctx.beginPath(); ctx.ellipse(0, 0, 20, 24, 0, 0, Math.PI * 2); ctx.fill();
+      }
     } else if (e.type === "fuel") {
       ctx.fillStyle = "#e7be61"; ctx.strokeStyle = "#473b2c"; ctx.lineWidth = 3;
       ctx.fillRect(-15, -17, 30, 34); ctx.strokeRect(-15, -17, 30, 34);
