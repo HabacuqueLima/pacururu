@@ -33,7 +33,6 @@
     speed: 190,
     nextSpawn: 520,
     spawnIndex: 0,
-    nextBridge: 2450,
     entities: [],
     bullets: [],
     particles: [],
@@ -66,8 +65,13 @@
       + Math.sin(worldY * 0.00072 + 0.7) * 118
       + Math.sin(worldY * 0.00183 + 2.2) * 56
       + Math.sin(worldY * 0.00024) * 52;
-    const width = clamp(365 + Math.sin(worldY * 0.00051 + 1.6) * 50
-      + Math.sin(worldY * 0.0011) * 24, 285, 450);
+    const baseWidth = 365 + Math.sin(worldY * 0.00051 + 1.6) * 50
+      + Math.sin(worldY * 0.0011) * 24;
+    // Estreitamentos periódicos: o rio afunila gradualmente e depois se abre.
+    const section = ((worldY + 420) % 2100) / 2100;
+    const pinchShape = Math.max(0, 1 - Math.abs(section - 0.5) / 0.23);
+    const pinch = pinchShape * pinchShape * (3 - 2 * pinchShape);
+    const width = clamp(baseWidth - pinch * 125, 220, 450);
     return { center, width, left: center - width / 2, right: center + width / 2 };
   }
   function playerWorldY() { return state.scroll + H - player.y; }
@@ -103,7 +107,6 @@
     state.speed = 190;
     state.nextSpawn = 520;
     state.spawnIndex = 0;
-    state.nextBridge = 2450;
     state.entities = [];
     state.bullets = [];
     state.particles = [];
@@ -171,11 +174,6 @@
       state.entities.push({ type, x, worldY: y, alive: true, phase: rand(0, Math.PI * 2), hp: 1 });
       state.nextSpawn += rand(260, 340);
     }
-    while (state.nextBridge < limit) {
-      const y = state.nextBridge;
-      state.entities.push({ type: "bridge", worldY: y, alive: true, hp: 4 });
-      state.nextBridge += 2500;
-    }
   }
 
   function updatePlayer(dt) {
@@ -240,20 +238,7 @@
       for (const e of state.entities) {
         if (!e.alive || e.type === "frog") continue;
         const y = screenY(e.worldY);
-        if (e.type === "bridge") {
-          const river = riverAt(e.worldY);
-          if (b.y > y - 12 && b.y < y + 12 && b.x > river.left && b.x < river.right) {
-            e.hp -= 1; b.life = 0;
-            burst(b.x, y, "#f8d28a", 4);
-            if (e.hp <= 0) {
-              e.alive = false;
-              state.score += 500;
-              burst(river.center, y, "#f08a4b", 34);
-              beep(250, 0.28, "triangle", 0.045);
-            }
-            break;
-          }
-        } else if (Math.abs(b.y - y) < 25 && Math.abs(b.x - e.x) < 27) {
+        if (Math.abs(b.y - y) < 25 && Math.abs(b.x - e.x) < 27) {
           e.alive = false;
           b.life = 0;
           state.score += 120;
@@ -277,10 +262,6 @@
           state.score += 60;
           burst(e.x, y, "#a8d36b", 16);
           beep(820, 0.18, "sine", 0.045);
-        }
-      } else if (e.type === "bridge") {
-        if (Math.abs(y - player.y) < 18 && e.hp > 0 && player.invulnerable <= 0) {
-          loseLife("PONTE");
         }
       } else if (Math.abs(y - player.y) < 28 && Math.abs(e.x - player.x) < 30 && player.invulnerable <= 0) {
         e.alive = false;
@@ -420,28 +401,12 @@
     ctx.restore();
   }
 
-  function drawBridge(e, y) {
-    const r = riverAt(e.worldY);
-    ctx.save();
-    ctx.fillStyle = "#574c3c"; ctx.strokeStyle = "#ead2a1"; ctx.lineWidth = 4;
-    ctx.fillRect(r.left + 5, y - 11, r.width - 10, 22);
-    ctx.strokeRect(r.left + 5, y - 11, r.width - 10, 22);
-    ctx.strokeStyle = "#342f27"; ctx.lineWidth = 5;
-    for (let x = r.left + 18; x < r.right - 10; x += 34) {
-      ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + 14, y + 9); ctx.stroke();
-    }
-    ctx.fillStyle = "#f2d28d"; ctx.font = "10px monospace"; ctx.textAlign = "center";
-    ctx.fillText("PONTE  •  " + e.hp, r.center, y - 17);
-    ctx.restore();
-  }
-
   function drawEntities() {
     for (const e of state.entities) {
       if (!e.alive) continue;
       const y = screenY(e.worldY);
       if (y < -50 || y > H + 50) continue;
-      if (e.type === "bridge") drawBridge(e, y);
-      else drawEnemy(e, y);
+      drawEnemy(e, y);
     }
   }
 
