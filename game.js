@@ -15,6 +15,8 @@
   const pauseChip = document.getElementById("pauseChip");
   const soundToggle = document.getElementById("soundToggle");
   const bagImages = ["IMG_9798.webp", "IMG_9799.webp", "IMG_9800.webp"].map(src => { const img = new Image(); img.src = "assets/" + src; return img; });
+  const fishImage = new Image();
+  fishImage.src = "assets/peixe.webp";
 
   const keys = Object.create(null);
   const state = {
@@ -38,7 +40,7 @@
     lastTime: 0
   };
 
-  const player = { x: W / 2, y: H * 0.77, w: 38, h: 48, tilt: 0, invulnerable: 0 };
+  const player = { x: W / 2, y: H * 0.77, w: 48, h: 78, tilt: 0, invulnerable: 0 };
 
   function readBest() {
     try { return Number(localStorage.getItem("pacururu-best") || 0); }
@@ -125,7 +127,7 @@
       eyebrow.textContent = "ARCADE DE RIO • MISSÃO 001";
       title.textContent = "PACURURU";
       subtitle.textContent = "Siga o curso. Não perca o rio de vista.";
-      copy.textContent = "Desvie das margens, destrua as sacolas de lixo e encontre combustível pelo caminho.";
+      copy.textContent = "Nade pelo rio, desvie das margens, destrua as sacolas de lixo e encontre combustível pelo caminho.";
       startButton.innerHTML = 'INICIAR VOO <span>▶</span>';
     }
   }
@@ -187,7 +189,7 @@
 
   function fire() {
     if (state.shootTimer > 0 || state.mode !== "playing") return;
-    state.bullets.push({ x: player.x, y: player.y - 22, vy: -560, life: 1.5 });
+    state.bullets.push({ x: player.x, y: player.y - 42, vy: -560, life: 1.5 });
     state.shootTimer = 0.19;
     beep(620, 0.055, "square", 0.018);
   }
@@ -381,16 +383,14 @@
     ctx.save();
     ctx.translate(player.x, player.y);
     ctx.rotate(player.tilt);
-    // Avião temporário visto de cima — será substituído pela arte enviada.
-    ctx.fillStyle = "#e8d9b9"; ctx.strokeStyle = "#183c3b"; ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, -27); ctx.lineTo(7, -9); ctx.lineTo(28, 2); ctx.lineTo(29, 9);
-    ctx.lineTo(8, 7); ctx.lineTo(7, 20); ctx.lineTo(16, 27); ctx.lineTo(15, 31);
-    ctx.lineTo(0, 27); ctx.lineTo(-15, 31); ctx.lineTo(-16, 27); ctx.lineTo(-7, 20);
-    ctx.lineTo(-8, 7); ctx.lineTo(-29, 9); ctx.lineTo(-28, 2); ctx.lineTo(-7, -9);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#e07d49"; ctx.beginPath(); ctx.ellipse(0, -7, 4, 10, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#285b5a"; ctx.fillRect(-4, 9, 8, 11);
+    // Peixe ilustrado enviado pelo usuário.
+    if (fishImage.complete && fishImage.naturalWidth) {
+      ctx.drawImage(fishImage, -29, -45, 58, 90);
+    } else {
+      ctx.fillStyle = "#4b79c8";
+      ctx.beginPath(); ctx.ellipse(0, 0, 18, 34, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, 30); ctx.lineTo(-13, 47); ctx.lineTo(13, 47); ctx.closePath(); ctx.fill();
+    }
     ctx.restore();
   }
 
