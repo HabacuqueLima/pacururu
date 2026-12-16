@@ -400,7 +400,7 @@
       }
     } else if (e.type === "frog") {
       if (frogImage.complete && frogImage.naturalWidth) {
-        ctx.drawImage(frogImage, -30, -34, 60, 68);
+        ctx.drawImage(frogImage, -19.8, -22.44, 39.6, 44.88); // 34% menor
       } else {
         // Não desenhar um sapo genérico: preservar a ilustração original.
         console.warn("PACURURU: aguardando a ilustração original do sapo carregar.");
