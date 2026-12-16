@@ -18,7 +18,7 @@
   const fishImage = new Image();
   fishImage.src = "assets/peixe.webp?v=3";
   const frogImage = new Image();
-  frogImage.src = "assets/sapo.webp?v=4";
+  frogImage.src = "assets/sapo.webp?v=5";
   frogImage.onload = () => console.info("PACURURU: sapo carregado", frogImage.naturalWidth, frogImage.naturalHeight);
   frogImage.onerror = () => console.error("PACURURU: falha ao carregar assets/sapo.webp");
 
