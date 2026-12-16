@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#132a2c">
+  <meta name="description" content="PACURURU — uma aventura de voo sobre o rio.">
+  <title>PACURURU — Arcade</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="wordmark" href="./" aria-label="PACURURU início">PACURURU<span>™</span></a>
+      <div class="top-note">UMA CORRIDA PELO RIO</div>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-label="Ativar ou desativar som">SOM: ON</button>
+    </header>
+
+    <section class="game-frame" aria-label="Jogo PACURURU">
+      <div class="statusbar">
+        <div><span class="stat-label">PONTOS</span><strong id="score">000000</strong></div>
+        <div><span class="stat-label">RECORDE</span><strong id="best">000000</strong></div>
+        <div class="fuel-stat"><span class="stat-label">COMBUSTÍVEL</span><div class="fuel-track"><i id="fuelBar"></i></div></div>
+        <div><span class="stat-label">AVIÕES</span><strong id="lives">♥ ♥ ♥</strong></div>
+      </div>
+      <div class="screen-wrap">
+        <canvas id="game" width="960" height="640" aria-label="Campo de jogo. Use as setas para pilotar e espaço para atirar."></canvas>
+        <div class="screen-overlay" id="overlay">
+          <div class="intro-card">
+            <div class="eyebrow">ARCADE DE RIO • MISSÃO 001</div>
+            <h1>PACURURU</h1>
+            <p class="intro-subtitle">Siga o curso. Não perca o rio de vista.</p>
+            <div class="intro-rule"></div>
+            <p class="intro-copy">Desvie das margens, enfrente os inimigos e encontre combustível pelo caminho.</p>
+            <button class="start-button" id="startButton" type="button">INICIAR VOO <span>▶</span></button>
+            <div class="controls-copy">← → PILOTAR <b>·</b> ↑ ↓ ALTITUDE <b>·</b> ESPAÇO ATIRAR <b>·</b> P PAUSAR</div>
+          </div>
+        </div>
+        <div class="pause-chip" id="pauseChip" hidden>PAUSADO — PRESSIONE P</div>
+      </div>
+      <div class="bottomline">
+        <span>PROTÓTIPO 01 / ELEMENTOS GRÁFICOS PROVISÓRIOS</span>
+        <span>FAÇA SEU CAMINHO</span>
+      </div>
+    </section>
+
+    <div class="mobile-controls" aria-label="Controles para toque">
+      <div class="steering">
+        <button type="button" data-key="ArrowLeft" aria-label="Mover para a esquerda">←</button>
+        <button type="button" data-key="ArrowUp" aria-label="Subir">↑</button>
+        <button type="button" data-key="ArrowDown" aria-label="Descer">↓</button>
+        <button type="button" data-key="ArrowRight" aria-label="Mover para a direita">→</button>
+      </div>
+      <button class="fire-button" id="fireTouch" type="button">ATIRAR</button>
+    </div>
+    <footer>UM JOGO EM DESENVOLVIMENTO <span>•</span> DESENHOS ORIGINAIS SERÃO APLICADOS NA PRÓXIMA ETAPA</footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
