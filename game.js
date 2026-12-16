@@ -8,7 +8,7 @@
   const W = 960, H = 640;
   const scoreEl = document.getElementById("score");
   const bestEl = document.getElementById("best");
-  const fuelBar = document.getElementById("fuelBar");
+  const frogCountEl = document.getElementById("frogCount");
   const livesEl = document.getElementById("lives");
   const overlay = document.getElementById("overlay");
   const startButton = document.getElementById("startButton");
@@ -17,6 +17,8 @@
   const bagImages = ["IMG_9798.webp", "IMG_9799.webp", "IMG_9800.webp"].map(src => { const img = new Image(); img.src = "assets/" + src; return img; });
   const fishImage = new Image();
   fishImage.src = "assets/peixe.webp";
+  const frogImage = new Image();
+  frogImage.src = "assets/sapo.webp";
 
   const keys = Object.create(null);
   const state = {
@@ -24,7 +26,7 @@
     scroll: 0,
     score: 0,
     best: readBest(),
-    fuel: 100,
+    frogs: 0,
     lives: 3,
     speed: 190,
     nextSpawn: 650,
@@ -93,7 +95,7 @@
   function resetGame() {
     state.scroll = 0;
     state.score = 0;
-    state.fuel = 100;
+    state.frogs = 0;
     state.lives = 3;
     state.speed = 190;
     state.nextSpawn = 650;
@@ -122,13 +124,13 @@
       title.textContent = "FIM DE JOGO";
       subtitle.textContent = "O rio continua seu caminho.";
       copy.textContent = "Pontuação: " + Math.floor(state.score).toString().padStart(6, "0") + "  ·  Recorde: " + state.best.toString().padStart(6, "0");
-      startButton.innerHTML = 'VOAR NOVAMENTE <span>↻</span>';
+      startButton.innerHTML = 'JOGAR NOVAMENTE <span>↻</span>';
     } else {
       eyebrow.textContent = "ARCADE DE RIO • MISSÃO 001";
       title.textContent = "PACURURU";
       subtitle.textContent = "Siga o curso. Não perca o rio de vista.";
-      copy.textContent = "Nade pelo rio, desvie das margens, destrua as sacolas de lixo e encontre combustível pelo caminho.";
-      startButton.innerHTML = 'INICIAR VOO <span>▶</span>';
+      copy.textContent = "Nade pelo rio, coma os sapos e cuspa-os nas sacolas de lixo.";
+      startButton.innerHTML = 'INICIAR <span>▶</span>';
     }
   }
 
@@ -158,8 +160,8 @@
       const y = state.nextSpawn;
       const river = riverAt(y);
       const roll = Math.random();
-      let type = roll < 0.16 ? "fuel" : "bag";
-      const margin = type === "fuel" ? 28 : 38;
+      let type = roll < 0.28 ? "frog" : "bag";
+      const margin = type === "frog" ? 28 : 38;
       const x = rand(river.left + margin, river.right - margin);
       state.entities.push({ type, x, worldY: y, alive: true, phase: rand(0, Math.PI * 2), hp: 1 });
       state.nextSpawn += rand(310, 470);
@@ -188,10 +190,12 @@
   }
 
   function fire() {
-    if (state.shootTimer > 0 || state.mode !== "playing") return;
+    if (state.shootTimer > 0 || state.mode !== "playing" || state.frogs <= 0) return;
+    state.frogs -= 1;
     state.bullets.push({ x: player.x, y: player.y - 42, vy: -560, life: 1.5 });
-    state.shootTimer = 0.19;
-    beep(620, 0.055, "square", 0.018);
+    state.shootTimer = 0.32;
+    updateHud();
+    beep(620, 0.075, "square", 0.025);
   }
 
   function burst(x, y, color, count = 12) {
@@ -229,7 +233,7 @@
 
     for (const b of state.bullets) {
       for (const e of state.entities) {
-        if (!e.alive || e.type === "fuel") continue;
+        if (!e.alive || e.type === "frog") continue;
         const y = screenY(e.worldY);
         if (e.type === "bridge") {
           const river = riverAt(e.worldY);
@@ -247,8 +251,8 @@
         } else if (Math.abs(b.y - y) < 25 && Math.abs(b.x - e.x) < 27) {
           e.alive = false;
           b.life = 0;
-          state.score += e.type === "heli" ? 180 : 120;
-          burst(e.x, y, e.type === "heli" ? "#f08a4b" : "#f4d49a", 16);
+          state.score += 120;
+          burst(e.x, y, "#f4d49a", 16);
           beep(210, 0.12, "triangle", 0.035);
           break;
         }
@@ -261,12 +265,12 @@
     for (const e of state.entities) {
       if (!e.alive) continue;
       const y = screenY(e.worldY);
-      if (e.type === "fuel") {
-        if (Math.abs(y - player.y) < 27 && Math.abs(e.x - player.x) < 31) {
+      if (e.type === "frog") {
+        if (Math.abs(y - player.y) < 38 && Math.abs(e.x - player.x) < 38) {
           e.alive = false;
-          state.fuel = clamp(state.fuel + 34, 0, 100);
+          state.frogs = Math.min(99, state.frogs + 1);
           state.score += 60;
-          burst(e.x, y, "#f4cc67", 16);
+          burst(e.x, y, "#a8d36b", 16);
           beep(820, 0.18, "sine", 0.045);
         }
       } else if (e.type === "bridge") {
@@ -293,8 +297,7 @@
   function updateHud() {
     scoreEl.textContent = Math.floor(state.score).toString().padStart(6, "0");
     bestEl.textContent = state.best.toString().padStart(6, "0");
-    fuelBar.style.width = state.fuel + "%";
-    fuelBar.style.background = state.fuel < 25 ? "#e25e43" : "#e8a657";
+    frogCountEl.textContent = "× " + state.frogs;
     livesEl.textContent = "♥ ".repeat(Math.max(0, state.lives)).trim() || "—";
   }
 
@@ -302,12 +305,10 @@
     if (state.mode !== "playing") return;
     state.scroll += state.speed * dt;
     state.score += state.speed * dt * 0.085;
-    state.fuel = Math.max(0, state.fuel - dt * 2.15);
     state.shootTimer = Math.max(0, state.shootTimer - dt);
     state.crashTimer = Math.max(0, state.crashTimer - dt);
     state.flash = Math.max(0, state.flash - dt);
     player.invulnerable = Math.max(0, player.invulnerable - dt);
-    if (state.fuel <= 0) loseLife("COMBUSTÍVEL");
 
     updatePlayer(dt);
     if (keys.Space || keys.Enter) fire();
@@ -407,12 +408,9 @@
         ctx.fillStyle = "#17251f";
         ctx.beginPath(); ctx.ellipse(0, 0, 20, 24, 0, 0, Math.PI * 2); ctx.fill();
       }
-    } else if (e.type === "fuel") {
-      ctx.fillStyle = "#e7be61"; ctx.strokeStyle = "#473b2c"; ctx.lineWidth = 3;
-      ctx.fillRect(-15, -17, 30, 34); ctx.strokeRect(-15, -17, 30, 34);
-      ctx.fillStyle = "#3e6755"; ctx.fillRect(-10, -10, 20, 20);
-      ctx.fillStyle = "#f7e3ad"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillText("F", 0, 4);
-      ctx.fillStyle = "#e7be61"; ctx.fillRect(-9, -22, 18, 5);
+    } else if (e.type === "frog") {
+      if (frogImage.complete && frogImage.naturalWidth) ctx.drawImage(frogImage, -19, -22, 38, 44);
+      else { ctx.fillStyle = "#a8d36b"; ctx.beginPath(); ctx.ellipse(0, 0, 15, 17, 0, 0, Math.PI * 2); ctx.fill(); }
     }
     ctx.restore();
   }
@@ -444,8 +442,9 @@
 
   function drawEffects() {
     for (const b of state.bullets) {
-      ctx.fillStyle = "#ffe7a3"; ctx.fillRect(b.x - 2, b.y - 9, 4, 18);
-      ctx.fillStyle = "rgba(255,231,163,.25)"; ctx.fillRect(b.x - 5, b.y - 13, 10, 24);
+      if (frogImage.complete && frogImage.naturalWidth) {
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.PI); ctx.drawImage(frogImage, -13, -15, 26, 30); ctx.restore();
+      } else { ctx.fillStyle = "#a8d36b"; ctx.beginPath(); ctx.arc(b.x, b.y, 9, 0, Math.PI * 2); ctx.fill(); }
     }
     for (const p of state.particles) {
       ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
