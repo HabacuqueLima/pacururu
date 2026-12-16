@@ -14,11 +14,13 @@
   const startButton = document.getElementById("startButton");
   const pauseChip = document.getElementById("pauseChip");
   const soundToggle = document.getElementById("soundToggle");
-  const bagImages = ["IMG_9798.webp"].map(src => { const img = new Image(); img.src = "assets/" + src; img.onerror = () => console.error("PACURURU: não foi possível carregar", img.src); return img; });
+  const bagImages = ["IMG_9798.webp"].map(src => { const img = new Image(); img.src = "assets/" + src + "?v=3"; img.onerror = () => console.error("PACURURU: não foi possível carregar", img.src); return img; });
   const fishImage = new Image();
-  fishImage.src = "assets/peixe.webp";
+  fishImage.src = "assets/peixe.webp?v=3";
   const frogImage = new Image();
-  frogImage.src = "assets/sapo.webp";
+  frogImage.src = "assets/sapo.webp?v=3";
+  frogImage.onload = () => console.info("PACURURU: sapo carregado", frogImage.naturalWidth, frogImage.naturalHeight);
+  frogImage.onerror = () => console.error("PACURURU: falha ao carregar assets/sapo.webp");
 
   const keys = Object.create(null);
   const state = {
@@ -29,7 +31,8 @@
     frogs: 0,
     lives: 3,
     speed: 190,
-    nextSpawn: 650,
+    nextSpawn: 520,
+    spawnIndex: 0,
     nextBridge: 2450,
     entities: [],
     bullets: [],
@@ -98,7 +101,8 @@
     state.frogs = 0;
     state.lives = 3;
     state.speed = 190;
-    state.nextSpawn = 650;
+    state.nextSpawn = 520;
+    state.spawnIndex = 0;
     state.nextBridge = 2450;
     state.entities = [];
     state.bullets = [];
@@ -159,12 +163,13 @@
     while (state.nextSpawn < limit) {
       const y = state.nextSpawn;
       const river = riverAt(y);
-      const roll = Math.random();
-      let type = roll < 0.45 ? "frog" : "bag";
+      // Alternância determinística: o jogador sempre encontra sapos e sacolas.
+      let type = state.spawnIndex % 2 === 0 ? "frog" : "bag";
+      state.spawnIndex += 1;
       const margin = type === "frog" ? 28 : 38;
       const x = rand(river.left + margin, river.right - margin);
       state.entities.push({ type, x, worldY: y, alive: true, phase: rand(0, Math.PI * 2), hp: 1 });
-      state.nextSpawn += rand(310, 470);
+      state.nextSpawn += rand(260, 340);
     }
     while (state.nextBridge < limit) {
       const y = state.nextBridge;
