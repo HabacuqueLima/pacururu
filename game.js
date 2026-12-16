@@ -18,7 +18,7 @@
   const fishImage = new Image();
   fishImage.src = "assets/peixe.webp?v=3";
   const frogImage = new Image();
-  frogImage.src = "assets/sapo.webp?v=5";
+  frogImage.src = "assets/sapo.webp?v=6";
   frogImage.onload = () => console.info("PACURURU: sapo carregado", frogImage.naturalWidth, frogImage.naturalHeight);
   frogImage.onerror = () => console.error("PACURURU: falha ao carregar assets/sapo.webp");
 
@@ -33,6 +33,7 @@
     speed: 190,
     nextSpawn: 300,
     spawnIndex: 0,
+    consecutiveBags: 0,
     entities: [],
     bullets: [],
     particles: [],
@@ -107,6 +108,7 @@
     state.speed = 190;
     state.nextSpawn = 300;
     state.spawnIndex = 0;
+    state.consecutiveBags = 0;
     state.entities = [];
     state.bullets = [];
     state.particles = [];
@@ -166,8 +168,10 @@
     while (state.nextSpawn < limit) {
       const y = state.nextSpawn;
       const river = riverAt(y);
-      // Alternância determinística: o jogador sempre encontra sapos e sacolas.
-      let type = state.spawnIndex % 3 === 0 ? "frog" : "bag";
+      // Distribuição variável, sem padrão fixo e sem longos intervalos sem sapos.
+      const forceFrog = state.consecutiveBags >= 3;
+      const type = (forceFrog || Math.random() < 0.36) ? "frog" : "bag";
+      state.consecutiveBags = type === "bag" ? state.consecutiveBags + 1 : 0;
       state.spawnIndex += 1;
       const margin = type === "frog" ? 28 : 38;
       const x = rand(river.left + margin, river.right - margin);
@@ -398,13 +402,8 @@
       if (frogImage.complete && frogImage.naturalWidth) {
         ctx.drawImage(frogImage, -30, -34, 60, 68);
       } else {
-        // Sapo provisório bem legível enquanto o arquivo ilustrado carrega.
-        ctx.fillStyle = "#a8d36b"; ctx.strokeStyle = "#244b35"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.ellipse(0, 5, 23, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.arc(-14, -12, 8, 0, Math.PI * 2); ctx.arc(14, -12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#172b20"; ctx.beginPath(); ctx.arc(-14, -12, 3, 0, Math.PI * 2); ctx.arc(14, -12, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#244b35"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-15, 17); ctx.lineTo(-25, 26); ctx.moveTo(15, 17); ctx.lineTo(25, 26); ctx.stroke();
+        // Não desenhar um sapo genérico: preservar a ilustração original.
+        console.warn("PACURURU: aguardando a ilustração original do sapo carregar.");
       }
     }
     ctx.restore();
