@@ -39,7 +39,7 @@ button { font: inherit; }
   padding: 12px;
 }
 .statusbar {
-  height: 52px; display: grid; grid-template-columns: 1fr 1fr 1.4fr 1fr; gap: 16px; align-items: center;
+  height: 52px; display: grid; grid-template-columns: 1fr 1fr 1.1fr 1.6fr .9fr; gap: 16px; align-items: center;
   padding: 0 12px 10px;
 }
 .statusbar > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -78,7 +78,7 @@ footer span { color: var(--orange); margin: 0 6px; }
   .top-note { font-size: 8px; letter-spacing: .03em; }
   .sound-toggle { padding: 7px 8px; font-size: 8px; }
   .game-frame { padding: 6px; }
-  .statusbar { height: 44px; grid-template-columns: .9fr .9fr 1.2fr .8fr; gap: 7px; padding: 0 5px 7px; }
+  .statusbar { height: 44px; grid-template-columns: .8fr .8fr 1fr 1.45fr .7fr; gap: 7px; padding: 0 5px 7px; }
   .stat-label { font-size: 7px; letter-spacing: .04em; }
   .statusbar strong { font-size: 12px; letter-spacing: .02em; }
   .fuel-track { height: 7px; }
