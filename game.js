@@ -271,7 +271,8 @@
       if (!e.alive) continue;
       if (e.type === "bag" && state.score >= 2000) {
         // A partir de 2.000 pontos, as sacolas atravessam o rio de um lado para o outro.
-        e.x = e.baseX + Math.sin(state.elapsed * 1.45 + e.phase) * e.swayAmp;
+        const bagSwaySpeed = state.score >= 4500 ? 2.25 : 1.45;
+        e.x = e.baseX + Math.sin(state.elapsed * bagSwaySpeed + e.phase) * e.swayAmp;
       }
       const y = screenY(e.worldY);
       if (e.type === "frog") {
