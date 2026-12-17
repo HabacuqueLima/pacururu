@@ -32,7 +32,7 @@
     frogs: 0,
     bagsDestroyed: 0,
     speed: 190,
-    speedBoostApplied: false,
+    speedStage: 0,
     lives: 3,
     nextSpawn: 300,
     spawnIndex: 0,
@@ -111,7 +111,7 @@
     state.bagsDestroyed = 0;
     state.lives = 3;
     state.speed = 190;
-    state.speedBoostApplied = false;
+    state.speedStage = 0;
     state.nextSpawn = 300;
     state.spawnIndex = 0;
     state.consecutiveBags = 0;
@@ -313,9 +313,16 @@
     state.scroll += state.speed * dt;
     state.elapsed += dt;
     state.score += state.speed * dt * 0.085;
-    if (!state.speedBoostApplied && state.score >= 3500) {
-      state.speed *= 1.15;
-      state.speedBoostApplied = true;
+    const speedMilestones = [
+      { score: 3500, multiplier: 1.15 },
+      { score: 4000, multiplier: 1.15 },
+      { score: 5000, multiplier: 1.15 },
+      { score: 6000, multiplier: 1.20 }
+    ];
+    while (state.speedStage < speedMilestones.length &&
+           state.score >= speedMilestones[state.speedStage].score) {
+      state.speed *= speedMilestones[state.speedStage].multiplier;
+      state.speedStage += 1;
     }
     state.shootTimer = Math.max(0, state.shootTimer - dt);
     state.crashTimer = Math.max(0, state.crashTimer - dt);
