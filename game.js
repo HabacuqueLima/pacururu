@@ -30,8 +30,10 @@
     score: 0,
     best: readBest(),
     frogs: 0,
-    lives: 3,
+    bagsDestroyed: 0,
     speed: 190,
+    speedBoostApplied: false,
+    lives: 3,
     nextSpawn: 300,
     spawnIndex: 0,
     consecutiveBags: 0,
@@ -106,8 +108,10 @@
     state.elapsed = 0;
     state.score = 0;
     state.frogs = 0;
+    state.bagsDestroyed = 0;
     state.lives = 3;
     state.speed = 190;
+    state.speedBoostApplied = false;
     state.nextSpawn = 300;
     state.spawnIndex = 0;
     state.consecutiveBags = 0;
@@ -252,6 +256,7 @@
           e.alive = false;
           b.life = 0;
           state.score += 120;
+          state.bagsDestroyed += 1;
           burst(e.x, y, "#f4d49a", 16);
           beep(210, 0.12, "triangle", 0.035);
           break;
@@ -298,6 +303,8 @@
     scoreEl.textContent = Math.floor(state.score).toString().padStart(6, "0");
     bestEl.textContent = state.best.toString().padStart(6, "0");
     frogCountEl.textContent = "× " + state.frogs;
+    const bagsEl = document.getElementById("bagsDestroyed");
+    if (bagsEl) bagsEl.textContent = String(state.bagsDestroyed).padStart(2, "0");
     livesEl.textContent = "♥ ".repeat(Math.max(0, state.lives)).trim() || "—";
   }
 
@@ -306,6 +313,10 @@
     state.scroll += state.speed * dt;
     state.elapsed += dt;
     state.score += state.speed * dt * 0.085;
+    if (!state.speedBoostApplied && state.score >= 3500) {
+      state.speed *= 1.15;
+      state.speedBoostApplied = true;
+    }
     state.shootTimer = Math.max(0, state.shootTimer - dt);
     state.crashTimer = Math.max(0, state.crashTimer - dt);
     state.flash = Math.max(0, state.flash - dt);
