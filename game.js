@@ -26,6 +26,7 @@
   const state = {
     mode: "menu",
     scroll: 0,
+    elapsed: 0,
     score: 0,
     best: readBest(),
     frogs: 0,
@@ -102,6 +103,7 @@
 
   function resetGame() {
     state.scroll = 0;
+    state.elapsed = 0;
     state.score = 0;
     state.frogs = 0;
     state.lives = 3;
@@ -175,7 +177,11 @@
       state.spawnIndex += 1;
       const margin = type === "frog" ? 28 : 38;
       const x = rand(river.left + margin, river.right - margin);
-      state.entities.push({ type, x, worldY: y, alive: true, phase: rand(0, Math.PI * 2), hp: 1 });
+      const swayAmp = type === "bag" ? Math.min(58, (river.width - 76) / 2) : 0;
+      const baseX = type === "bag"
+        ? clamp(x, river.left + 38 + swayAmp, river.right - 38 - swayAmp)
+        : x;
+      state.entities.push({ type, x: baseX, baseX, swayAmp, worldY: y, alive: true, phase: rand(0, Math.PI * 2), hp: 1 });
       state.nextSpawn += rand(220, 290);
     }
   }
@@ -258,6 +264,10 @@
     const py = playerWorldY();
     for (const e of state.entities) {
       if (!e.alive) continue;
+      if (e.type === "bag" && state.score >= 2000) {
+        // A partir de 2.000 pontos, as sacolas atravessam o rio de um lado para o outro.
+        e.x = e.baseX + Math.sin(state.elapsed * 1.45 + e.phase) * e.swayAmp;
+      }
       const y = screenY(e.worldY);
       if (e.type === "frog") {
         if (Math.abs(y - player.y) < 38 && Math.abs(e.x - player.x) < 38) {
@@ -294,6 +304,7 @@
   function update(dt) {
     if (state.mode !== "playing") return;
     state.scroll += state.speed * dt;
+    state.elapsed += dt;
     state.score += state.speed * dt * 0.085;
     state.shootTimer = Math.max(0, state.shootTimer - dt);
     state.crashTimer = Math.max(0, state.crashTimer - dt);
