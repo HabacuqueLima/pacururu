@@ -340,8 +340,24 @@
     updateHud();
   }
 
+  function blendHex(a, b, t) {
+    const parse = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    const ca = parse(a), cb = parse(b);
+    const eased = t * t * (3 - 2 * t);
+    return "#" + ca.map((v, i) => Math.round(v + (cb[i] - v) * eased).toString(16).padStart(2, "0")).join("");
+  }
+
+  // Cada cor permanece por bastante tempo; a transição entre elas é gradual.
+  function slowColorCycle(palette, secondsPerColor, timeOffset = 0) {
+    const position = ((state.elapsed + timeOffset) / secondsPerColor) % palette.length;
+    const index = Math.floor(position);
+    return blendHex(palette[index], palette[(index + 1) % palette.length], position - index);
+  }
+
   function drawBackground() {
-    ctx.fillStyle = "#536d4b";
+    const grassPalette = ["#477b43", "#183f2c", "#91ad5b"];
+    const grassColor = slowColorCycle(grassPalette, 85);
+    ctx.fillStyle = grassColor;
     ctx.fillRect(0, 0, W, H);
 
     // Vegetação provisória nas margens, gerada de modo estável para não tremular.
@@ -371,8 +387,11 @@
     left.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
     for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(right[i][0], right[i][1]);
     ctx.closePath();
+    const riverPalette = ["#287fbd", "#43b9a5", "#123d78", "#51458f", "#79c9e8"];
     const water = ctx.createLinearGradient(0, 0, W, H);
-    water.addColorStop(0, "#347a75"); water.addColorStop(0.5, "#2d7775"); water.addColorStop(1, "#286966");
+    water.addColorStop(0, slowColorCycle(riverPalette, 72));
+    water.addColorStop(0.5, slowColorCycle(riverPalette, 72, 24));
+    water.addColorStop(1, slowColorCycle(riverPalette, 72, 48));
     ctx.fillStyle = water; ctx.fill();
 
     // Margens claras e linhas de corrente.
